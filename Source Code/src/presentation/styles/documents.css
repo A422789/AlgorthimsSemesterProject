@@ -1,0 +1,68 @@
+.documents-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.document-tools {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  margin: 24px 0 16px;
+  flex-wrap: wrap;
+}
+.document-tools label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  flex: 1 1 220px;
+}
+.document-tools select {
+  width: 100%;
+  color: var(--text);
+}
+.document-tools a {
+  white-space: nowrap;
+}
+.document-reader {
+  background: #191920;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(5px, 1.8vw, 24px);
+  height: 75dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.document-reader > p {
+  padding: 20px;
+}
+.word-reader {
+  width: min(100%, 860px);
+  margin: auto;
+}
+.word-reader[data-actual-size="true"] {
+  --reader-zoom: 1;
+}
+.word-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 auto 6px;
+  max-width: 860px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.document-reader figure {
+  margin: 0 auto 24px;
+  max-width: 1000px;
+}
+.document-reader figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.document-reader figcaption {
+  color: var(--muted);
+  padding: 8px 0;
+  font-size: 0.84rem;
+}

@@ -1,0 +1,86 @@
+{
+  "status": "complete",
+  "startedUTC": "2026-11-23T18:38:40.909Z",
+  "completedUTC": "2026-11-23T18:38:48.304Z",
+  "buildSHA256": "2b4081cbc95743d6caa0e6f81158cf6d0359e1057cedccb7b7c788af9cc7f79e",
+  "browser": "159.0.8154.6",
+  "system": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "logicalCores": 16,
+    "systemMemoryGiB": 16
+  },
+  "seed": 71584,
+  "measurement": "Local production SPA, dedicated browser worker, trace disabled.",
+  "browserHeapMemory": null,
+  "frameProfile": "profile.json",
+  "fixtures": [
+    {
+      "fixture": "BM-01",
+      "label": "BM-01 · Open corridor",
+      "seed": 71584,
+      "inputHash": "5bc23466",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-01.json",
+      "csv": "BM-01.csv"
+    },
+    {
+      "fixture": "BM-02",
+      "label": "BM-02 · Junction maze",
+      "seed": 71584,
+      "inputHash": "84faae89",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-02.json",
+      "csv": "BM-02.csv"
+    },
+    {
+      "fixture": "BM-03",
+      "label": "BM-03 · Seeded maze",
+      "seed": 71584,
+      "inputHash": "4079d20e",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-03.json",
+      "csv": "BM-03.csv"
+    },
+    {
+      "fixture": "BM-04",
+      "label": "BM-04 · Weighted detour",
+      "seed": 71584,
+      "inputHash": "41f616d2",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-04.json",
+      "csv": "BM-04.csv"
+    },
+    {
+      "fixture": "BM-05",
+      "label": "BM-05 · Wrap tunnel",
+      "seed": 71584,
+      "inputHash": "89cd1245",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-05.json",
+      "csv": "BM-05.csv"
+    },
+    {
+      "fixture": "BM-06",
+      "label": "BM-06 · Stress maze",
+      "seed": 71584,
+      "inputHash": "d034f111",
+      "trialsPerPlanner": 30,
+      "warmupsPerPlanner": 10,
+      "rows": 90,
+      "json": "BM-06.json",
+      "csv": "BM-06.csv"
+    }
+  ]
+}

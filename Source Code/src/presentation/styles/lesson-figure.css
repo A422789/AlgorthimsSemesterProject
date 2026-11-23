@@ -1,0 +1,152 @@
+.lesson-figure {
+  margin: 20px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.lesson-figure header,
+.lf-totals,
+.lf-array,
+.lf-bytes,
+.lf-choices,
+.lf-leaves,
+.lf-stack > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lesson-figure header {
+  justify-content: space-between;
+}
+.lesson-figure header span,
+.lesson-figure small,
+.lesson-figure figcaption {
+  font: 0.77rem/1.6 var(--font-mono);
+  color: var(--muted);
+}
+.lf-workbench {
+  min-height: 270px;
+  display: grid;
+  align-items: center;
+}
+.lf-workbench > div {
+  min-width: 0;
+}
+.lf-metric,
+.lf-choice,
+.lf-slot,
+.lf-tree-node,
+.lf-outcome {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #453251;
+  border-radius: 7px;
+  background: #130f1c;
+}
+.lf-metric strong,
+.lf-slot b,
+.lf-bytes span {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+}
+.lf-maze {
+  width: min(230px, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+}
+.lf-maze span {
+  background: #211b2b;
+}
+.lf-maze .floor {
+  background: #41525b;
+}
+.lf-maze .stack {
+  background: #9853ce;
+}
+.lf-maze .current {
+  background: #ffd116;
+  color: #100d06;
+}
+.lf-stack,
+.lf-history,
+.lf-totals {
+  margin: 12px 0;
+}
+.lf-stack span,
+.lf-bytes span,
+.lf-leaves > div {
+  padding: 5px 9px;
+  background: #1d1826;
+  border: 1px solid #4b395d;
+  border-radius: 4px;
+}
+.lf-tree {
+  display: grid;
+  justify-items: center;
+}
+.lf-branch-line {
+  height: 18px;
+  border-left: 2px solid var(--violet);
+}
+.lf-array,
+.lf-choices,
+.lf-leaves {
+  justify-content: center;
+}
+.lf-slot,
+.lf-choice,
+.lf-tree-node {
+  text-align: center;
+}
+.lf-workbench .chosen,
+.lf-choice.chosen,
+.lf-maze .current {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+.lf-workbench .drawn,
+.lf-outcome.contact {
+  border-color: var(--cyan);
+}
+.lf-track {
+  height: 9px;
+  background: #1b1822;
+}
+.lf-track i {
+  display: block;
+  background: #a457f4;
+  height: 100%;
+}
+.lf-bars > div,
+.lf-lane,
+.lf-contact-head {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+}
+.lf-bars .best i {
+  background: var(--cyan);
+}
+.lf-hash code {
+  display: block;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.lf-bytes {
+  margin: 12px 0;
+}
+.lf-slot span {
+  min-height: 1em;
+}
+.lf-lane {
+  border-top: 1px solid var(--line);
+}
+.lf-outcome {
+  margin-top: 12px;
+}

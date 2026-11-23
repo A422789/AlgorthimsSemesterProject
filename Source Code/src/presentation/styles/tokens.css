@@ -1,0 +1,43 @@
+:root {
+  color-scheme: dark;
+  --shell: #07060c;
+  --header: #030409;
+  --rail: #08080d;
+  --raised: #111117;
+  --surface: #0d0d14;
+  --surface-hover: #191921;
+  --surface-selected: #051e25;
+  --line: #272730;
+  --line-soft: #1a1a23;
+  --line-strong: #393943;
+  --plot-base: #09060d;
+  --plot-grid: #19131f;
+  --edge: #51505e;
+  --text: #f5f5fa;
+  --muted: #aaaab8;
+  --subtle: #858596;
+  --cyan: #00f7ff;
+  --violet: #a457f4;
+  --lavender: #ca9bff;
+  --yellow: #ffd116;
+  --green: #72dfa2;
+  --coral: #fa888d;
+  --danger: #ee4743;
+  --path: var(--cyan);
+  --visited: var(--violet);
+  --active-step: var(--yellow);
+  --font-ui: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --radius: 10px;
+  --rail-width: clamp(202px, 16.8vw, 260px);
+  --controls-width: clamp(264px, 23.5vw, 365px);
+  --content-pad: clamp(16px, 1.65vw, 28px);
+  --focus-ring: 2px solid #b6fbff;
+  font-family: var(--font-ui);
+  background: var(--header);
+  color: var(--text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}

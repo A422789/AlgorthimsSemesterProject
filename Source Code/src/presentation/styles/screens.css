@@ -1,0 +1,296 @@
+.page-content {
+  max-width: 1760px;
+}
+.topbar .help-link,
+.sub-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  text-decoration: none;
+  color: #c4bdce;
+}
+.sidebar-footer b {
+  color: #7ad5ac;
+  font-weight: 500;
+  margin-left: 7px;
+}
+.breadcrumb span {
+  color: #676271;
+}
+.plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.graph-canvas {
+  flex: 1;
+  width: 100%;
+  height: clamp(360px, 51vh, 640px);
+  touch-action: none;
+  cursor: grab;
+  min-width: 0;
+}
+.graph-canvas.compact {
+  height: 230px;
+}
+.plot-controls {
+  display: flex;
+  gap: 5px;
+  padding: 12px 14px 0;
+  align-items: center;
+}
+.plot-controls button {
+  min-height: 27px;
+  padding: 4px 8px;
+  font: 600 0.7rem var(--font-mono);
+  border-radius: 5px;
+}
+.plot-controls button:first-child {
+  color: #d7a9ff;
+  background: #190f24;
+  border-color: #533566;
+}
+.plot-controls button:nth-child(2) {
+  margin-left: auto;
+}
+.floating-legend {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 7px;
+  background: #09090f;
+  border: 1px solid #312d39;
+  border-radius: 8px;
+  padding: 10px 15px;
+  margin: 0 0 12px;
+  font: 600 0.72rem var(--font-mono);
+}
+.floating-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  margin-left: 9px;
+}
+.floating-legend .active {
+  background: #ffd116;
+}
+.floating-legend .visited {
+  border: 2px solid #a457f4;
+  border-radius: 50%;
+}
+.floating-legend .path {
+  background: #00f7ff;
+  height: 3px;
+}
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 14px 0;
+}
+.stat-strip > div {
+  padding: 14px 18px;
+  border-right: 1px solid var(--line);
+}
+.stat-strip > div:last-child {
+  border: 0;
+}
+.stat-strip small,
+.lf-metric small {
+  font: 600 0.68rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.stat-strip strong {
+  display: block;
+  margin-top: 5px;
+  font: 600 1.35rem var(--font-mono);
+}
+.stat-strip em {
+  font: normal 0.72rem var(--font-mono);
+  color: var(--muted);
+}
+.lesson-notes summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.lesson-notes p,
+.about p {
+  margin: 1rem 0;
+}
+.comparison-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.comparison-panels .panel {
+  padding: 12px;
+}
+.compare-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+.compare-tools input[type="number"],
+.control-row input[type="number"] {
+  max-width: 130px;
+}
+.scroll-table {
+  max-width: 100%;
+  overflow: auto;
+}
+.settings-list label,
+.card-grid article a {
+  display: block;
+  margin: 13px 0;
+}
+.game-board {
+  position: relative;
+}
+.game-board canvas {
+  width: min(100%, 65vh);
+  aspect-ratio: 1;
+}
+.board-message {
+  position: absolute;
+  bottom: 6%;
+  border: 1px solid #877646;
+  padding: 8px 15px;
+  background: #15130df0;
+  color: #ffda4b;
+  font: 600 0.8rem var(--font-mono);
+}
+.reduce-motion * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+.rail-section small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.rail-section button.primary {
+  font-weight: 700;
+}
+.stage-header .pill {
+  color: #9ce6ce;
+}
+.scroll-table + p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.game-board:has(canvas) {
+  background-color: #070910;
+}
+@media (max-width: 900px) {
+  .comparison-panels {
+    grid-template-columns: 1fr;
+  }
+  .graph-canvas.compact {
+    height: 290px;
+  }
+}
+@media (max-width: 600px) {
+  .stat-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .graph-canvas {
+    height: 320px;
+  }
+  .page-heading .button {
+    font-size: 0.76rem;
+  }
+  .workspace .control-rail {
+    order: 1;
+  }
+  .workspace .stage {
+    order: 0;
+  }
+  .plot-controls {
+    flex-wrap: wrap;
+  }
+  .comparison-panels .panel {
+    min-width: 0;
+  }
+}
+.algo-card {
+  text-decoration: none;
+}
+.lesson-notes + .lesson-notes {
+  margin-top: 8px;
+}
+@media (min-width: 901px) {
+  .page-content:has(.graph-canvas:not(.compact)) .page-heading {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .page-content:has(.graph-canvas:not(.compact)) .page-heading .subtitle {
+    display: none;
+  }
+  .page-content:has(.graph-canvas:not(.compact)) .page-heading h1 {
+    font-size: 1.6rem;
+  }
+  .workspace:has(.graph-canvas:not(.compact)) {
+    height: clamp(492px, calc(100dvh - 155px), 810px);
+  }
+  .workspace:has(.graph-canvas:not(.compact)) .control-rail {
+    overflow-y: auto;
+  }
+  .workspace:has(.graph-canvas:not(.compact)) .stage,
+  .workspace:has(.graph-canvas:not(.compact)) .plot {
+    min-height: 0;
+  }
+  .workspace .graph-canvas:not(.compact) {
+    min-height: 0;
+    flex: 1 1 0;
+    height: 0;
+  }
+}
+
+.source-code {
+  max-height: 30rem;
+  font-size: 0.85rem;
+}
+.plot-controls button {
+  white-space: nowrap;
+}
+@media (min-width: 901px) {
+  .page-content:has(.game-board) .page-heading {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .page-content:has(.game-board) .page-heading .subtitle {
+    display: none;
+  }
+  .page-content:has(.game-board) .page-heading h1 {
+    font-size: 1.6rem;
+  }
+  .workspace:has(.game-board) {
+    height: clamp(500px, calc(100dvh - 155px), 820px);
+  }
+  .workspace:has(.game-board) .control-rail {
+    overflow-y: auto;
+  }
+  .game-board {
+    flex: 1;
+    min-height: 0;
+    padding: 8px;
+  }
+  .game-board canvas {
+    width: min(100%, calc(100dvh - 278px), 690px);
+  }
+}
+.stage:has(.game-board) .game-hud {
+  order: 1;
+}
+.stage:has(.game-board) .game-board {
+  order: 2;
+}
