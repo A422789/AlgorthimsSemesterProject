@@ -6,6 +6,7 @@ import { App } from "./presentation/App";
 import { store } from "./presentation/store";
 import "./presentation/styles/workspace.css";
 import "./presentation/styles/screens.css";
+import "./presentation/styles/arcade.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider store={store}>

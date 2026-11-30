@@ -5,11 +5,13 @@ import {
   game,
   publish,
   requestPlanner,
+  resetSavedRun,
   restart,
   store,
   useAppDispatch,
   useAppSelector,
 } from "./store";
+import { ArcadeAudio } from "../infrastructure/arcadeAudio";
 import { drawGame } from "../infrastructure/renderGame";
 import { levelNames } from "../config/levels";
 import { Icon } from "./Brand";
@@ -20,24 +22,59 @@ export function Play() {
     dispatch = useAppDispatch(),
     go = useNavigate();
   const ref = useRef<HTMLCanvasElement>(null),
-    [confirm, setConfirm] = useState(false),
+    [confirm, setConfirm] = useState<"restart" | "reset" | null>(null),
     [seed, setSeed] = useState(game.seed),
     [inspectedGhost, setInspectedGhost] = useState(0);
-  const audio = useRef<AudioContext | null>(null);
-  function sound() {
+  const audio = useRef<ArcadeAudio | null>(null);
+  function unlockAudio(opening = false) {
     if (store.getState().settings.mute) return;
     try {
-      audio.current ??= new AudioContext();
-      void audio.current.resume();
+      const current = (audio.current ??= new ArcadeAudio());
+      const session = game;
+      current.setMuted(false);
+      void current
+        .resume()
+        .then(() => {
+          if (
+            opening &&
+            audio.current === current &&
+            game === session &&
+            game.phase === "playing" &&
+            !store.getState().settings.mute
+          )
+            current.play("start");
+        })
+        .catch(() => {
+          // The browser may withhold playback until another user interaction.
+        });
     } catch {
       /* Silent when audio is unavailable. */
     }
+  }
+  function begin() {
+    const opening = game.phase === "ready" && game.tick === 0;
+    game.play();
+    if (game.phase === "playing") unlockAudio(opening);
+  }
+  function pause() {
+    game.pause();
+    audio.current?.silence();
+  }
+  function confirmRestart(mode: "restart" | "reset") {
+    pause();
+    publish();
+    setConfirm(mode);
+  }
+  function toggleMute() {
+    const mute = !store.getState().settings.mute;
+    dispatch(act.setPreference({ key: "mute", value: mute }));
+    if (mute) audio.current?.setMuted(true);
+    else unlockAudio();
   }
   useEffect(() => {
     let raf = 0,
       last = 0,
       debt = 0,
-      prevScore = game.score,
       lastGame = game;
     const clear = () => {
       game.input = [0, 0];
@@ -45,8 +82,8 @@ export function Play() {
       last = 0;
     };
     const toggle = () => {
-      if (game.phase === "playing") game.pause();
-      else game.play();
+      if (game.phase === "playing") pause();
+      else begin();
       clear();
       publish();
     };
@@ -81,19 +118,16 @@ export function Play() {
         e.preventDefault();
         toggle();
       } else if (e.key === "Enter") {
-        sound();
-        game.play();
+        begin();
         clear();
         publish();
       } else if (e.key.toLowerCase() === "r") {
-        game.pause();
-        publish();
-        setConfirm(true);
+        confirmRestart("restart");
       }
     };
     const visibility = () => {
       if (document.hidden) {
-        game.pause();
+        pause();
         clear();
         publish();
       }
@@ -101,43 +135,37 @@ export function Play() {
     const frame = (ms: number) => {
       if (lastGame !== game) {
         lastGame = game;
+        audio.current?.silence();
         clear();
       }
       const elapsed = last ? Math.min(ms - last, (1000 / 60) * 5) : 0;
       last = ms;
       debt += elapsed;
-      game.inspect = store.getState().settings.visited;
+      const { paths, visited, mute } = store.getState().settings;
+      game.inspect = visited;
+      const sound = mute ? null : audio.current;
       while (debt >= 1000 / 60) {
-        game.step();
+        if (sound && game.phase === "playing") {
+          const { lives, combo } = game;
+          const pellets = game.world.pellets.size;
+          const power = game.world.power.size;
+          game.step();
+          const empowered = game.world.power.size < power;
+          if (game.lives < lives) {
+            sound.silence();
+            sound.play(game.lives ? "hit" : "over");
+          } else {
+            if (empowered) sound.play("power");
+            if (game.combo > (empowered ? 0 : combo)) sound.play("capture");
+            else if (game.world.pellets.size < pellets) sound.play("pellet");
+            if (["level complete", "won"].includes(game.phase))
+              sound.play("clear");
+          }
+        } else game.step();
         debt -= 1000 / 60;
       }
       publish();
-      if (
-        prevScore < game.score &&
-        !store.getState().settings.mute &&
-        audio.current?.state === "running"
-      ) {
-        const ctx = audio.current,
-          o = ctx.createOscillator(),
-          gain = ctx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(440, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(750, ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.035, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-        o.connect(gain);
-        gain.connect(ctx.destination);
-        o.start();
-        o.stop(ctx.currentTime + 0.06);
-      }
-      prevScore = game.score;
-      if (ref.current)
-        drawGame(
-          ref.current,
-          game,
-          store.getState().settings.paths,
-          store.getState().settings.visited,
-        );
+      if (ref.current) drawGame(ref.current, game, paths, visited);
       raf = requestAnimationFrame(frame);
     };
     document.addEventListener("keydown", key);
@@ -147,19 +175,20 @@ export function Play() {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", visibility);
-      game.pause();
+      pause();
       clear();
       publish();
-      if (audio.current) void audio.current.close();
+      void audio.current?.close().catch(() => {
+        // Audio may already have been closed by the browser.
+      });
       audio.current = null;
     };
   }, []);
   const change = () => {
-    sound();
     if (game.phase === "level complete") game.advance();
-    else if (game.phase === "playing") game.pause();
+    else if (game.phase === "playing") pause();
     else if (["won", "game over"].includes(game.phase)) restart(seed);
-    else game.play();
+    else begin();
     publish();
     ref.current?.focus();
   };
@@ -173,21 +202,75 @@ export function Play() {
     won: "Play again",
   }[hud.phase];
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Arcade</p>
-          <h1>Maze Circuit</h1>
-          <p className="subtitle">
-            Clear the maze. Read the pursuit. Choose your next turn.
-          </p>
+    <div className="arcade">
+      <div className="page-heading arcade-heading">
+        <h1>Maze Circuit</h1>
+        <div className="arcade-level">
+          <span>Level {hud.level} / 5</span>
+          <strong>{levelNames[hud.level - 1]}</strong>
         </div>
-        <span className="pill">
-          Level {hud.level} / 5 · {levelNames[hud.level - 1]}
-        </span>
       </div>
-      <div className="workspace">
-        <aside className="control-rail">
+      <div className="arcade-layout">
+        <section className="arcade-console" aria-label="Game board">
+          <div className="game-hud">
+            {[
+              ["Score", hud.score],
+              ["Best", hud.best],
+              ["Lives", hud.lives],
+              ["Pellets", hud.remaining],
+            ].map(([k, v]) => (
+              <div key={k} className="hud-stat">
+                <small>{k}</small>
+                <strong>{v}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="arcade-console-bar">
+            <span
+              className="arcade-status"
+              data-phase={hud.phase}
+              role="status"
+            >
+              {hud.phase.toUpperCase()}
+              {hud.seconds ? " · Power " + hud.seconds + "s" : ""}
+            </span>
+            <label className="arcade-target-toggle">
+              <input
+                type="checkbox"
+                checked={settings.paths}
+                onChange={(e) =>
+                  dispatch(
+                    act.setPreference({
+                      key: "paths",
+                      value: e.target.checked,
+                    }),
+                  )
+                }
+              />
+              Ghost target lines
+            </label>
+          </div>
+          <div className="game-board">
+            <canvas
+              ref={ref}
+              tabIndex={0}
+              aria-label="Playable maze. Use arrow keys or WASD to move."
+            />
+            <div className="board-message" hidden={hud.phase === "playing"}>
+              {hud.phase === "ready" ? (
+                <>
+                  Press <kbd>Enter</kbd> to start
+                </>
+              ) : (
+                hud.phase.toUpperCase()
+              )}
+            </div>
+          </div>
+        </section>
+        <aside
+          className="control-rail arcade-controls"
+          aria-label="Arcade controls"
+        >
           <section className="rail-section">
             <h2 className="section-title">
               <Icon name="game" />
@@ -200,36 +283,57 @@ export function Play() {
             >
               {label}
             </button>
-            <button
-              onClick={() => {
-                game.pause();
-                publish();
-                setConfirm(true);
-              }}
-            >
+            <button onClick={() => confirmRestart("restart")}>
               Restart run
             </button>
+            <div className="arcade-session-tools">
+              <button onClick={toggleMute}>
+                {settings.mute ? "Unmute" : "Mute"}
+              </button>
+              <button
+                className="danger"
+                onClick={() => confirmRestart("reset")}
+              >
+                Reset saved data
+              </button>
+            </div>
             {confirm && (
               <div className="panel">
-                <label className="field">
-                  New run seed
-                  <input
-                    type="number"
-                    min={0}
-                    max={4294967295}
-                    value={seed}
-                    onChange={(e) => setSeed(Number(e.target.value) >>> 0)}
-                  />
-                </label>
+                {confirm === "restart" ? (
+                  <label className="field">
+                    New run seed
+                    <input
+                      type="number"
+                      min={0}
+                      max={4294967295}
+                      value={seed}
+                      onChange={(e) => setSeed(Number(e.target.value) >>> 0)}
+                    />
+                  </label>
+                ) : (
+                  <small>
+                    Clear the saved high score and preferences, then return to
+                    Level 1.
+                  </small>
+                )}
                 <button
+                  className={confirm === "reset" ? "danger" : undefined}
                   onClick={() => {
-                    restart(seed);
-                    setConfirm(false);
+                    audio.current?.silence();
+                    if (confirm === "reset") {
+                      resetSavedRun();
+                      setSeed(game.seed);
+                      setInspectedGhost(0);
+                    } else restart(seed);
+                    setConfirm(null);
+                    ref.current?.focus();
                   }}
                 >
-                  Confirm restart
+                  {confirm === "reset"
+                    ? "Reset and restart"
+                    : "Confirm restart"}
                 </button>
-                <button onClick={() => setConfirm(false)}>Cancel</button>
+                <button onClick={() => setConfirm(null)}>Cancel</button>
               </div>
             )}
           </section>
@@ -271,20 +375,21 @@ export function Play() {
               />{" "}
               Greedy food hint
             </label>
-            {(["paths", "visited"] as const).map((k) => (
-              <label key={k}>
-                <input
-                  type="checkbox"
-                  checked={settings[k]}
-                  onChange={(e) =>
-                    dispatch(
-                      act.setPreference({ key: k, value: e.target.checked }),
-                    )
-                  }
-                />{" "}
-                {k === "paths" ? "Ghost routes" : "Search history"}
-              </label>
-            ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={settings.visited}
+                onChange={(e) =>
+                  dispatch(
+                    act.setPreference({
+                      key: "visited",
+                      value: e.target.checked,
+                    }),
+                  )
+                }
+              />{" "}
+              Search history
+            </label>
             <label className="field">
               Capture ghost
               <select
@@ -295,10 +400,10 @@ export function Play() {
                   <option key={g.id} value={g.id}>
                     {
                       [
-                        "Red · direct",
-                        "Pink · ambush",
-                        "Cyan · projection",
-                        "Orange · distance",
+                        "Blinky · direct",
+                        "Pinky · ambush",
+                        "Inky · projection",
+                        "Clyde · distance",
                       ][g.id]
                     }
                   </option>
@@ -311,7 +416,7 @@ export function Play() {
                   game.ghosts[Math.min(inspectedGhost, game.ghosts.length - 1)];
                 dispatch(
                   act.snapshot({
-                    g: structuredClone(game.world.g),
+                    g: structuredClone(game.navigation(ghost)),
                     seed: (game.seed + game.level - 1) >>> 0,
                     start: ghost.at,
                     goal: game.target(ghost),
@@ -335,50 +440,16 @@ export function Play() {
               Pause · <kbd>P</kbd> or <kbd>Esc</kbd>
             </span>
             <small>
-              Yellow shards award 50 points and make pursuing ghosts vulnerable.
+              Power pellets award 50 points and make active ghosts vulnerable.
             </small>
           </section>
         </aside>
-        <div className="stage">
-          <div className="stage-header">
-            <strong>{levelNames[hud.level - 1]}</strong>
-            <span className="status ready" role="status">
-              {hud.phase.toUpperCase()}
-              {hud.seconds ? " · Power " + hud.seconds + "s" : ""}
-            </span>
-          </div>
-          <div className="game-board graph-grid">
-            <canvas
-              ref={ref}
-              tabIndex={0}
-              aria-label="Playable maze. Use arrow keys or WASD to move."
-            />
-            <div className="board-message" hidden={hud.phase === "playing"}>
-              {hud.phase === "ready"
-                ? "Press Enter to start"
-                : hud.phase.toUpperCase()}
-            </div>
-          </div>
-          <div className="game-hud">
-            {[
-              ["Score", hud.score],
-              ["Best", hud.best],
-              ["Lives", hud.lives],
-              ["Pellets", hud.remaining],
-            ].map(([k, v]) => (
-              <div key={k} className="hud-stat">
-                <small>{k}</small>
-                <strong>{v}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
       {!hud.persistent && (
         <p role="status">
           Storage is unavailable. Records are kept for this session.
         </p>
       )}
-    </>
+    </div>
   );
 }

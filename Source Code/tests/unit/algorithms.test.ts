@@ -134,13 +134,19 @@ describe("DFS level generation and Fisher–Yates placement · TC-005–007/050"
             (p) => p.row * world.g.size + p.col,
           ),
         );
-        const unreachable = [
-          world.house,
-          ...world.starts,
-          ...world.pellets,
-          ...world.power,
-        ].filter((n) => !seen.has(n));
+        const unreachable = [...world.pellets, ...world.power].filter(
+          (n) => !seen.has(n),
+        );
         expect(unreachable, "seed " + seed).toEqual([]);
+        expect(world.fallback, "seed " + seed).toBe(false);
+        const returning = reachable(world.pen.returning, world.pen.exit);
+        for (const start of world.starts) {
+          expect(seen.has(start)).toBe(false);
+          expect(returning.has(start)).toBe(true);
+          expect(reachable(world.pen.leaving, start).has(world.pen.exit)).toBe(
+            true,
+          );
+        }
         const pickups = [...world.power, ...world.pellets];
         expect(new Set(pickups).size, "seed " + seed).toBe(pickups.length);
         expect(
@@ -154,12 +160,15 @@ describe("DFS level generation and Fisher–Yates placement · TC-005–007/050"
     },
   );
 
-  it("replays a generated world and power placement from one seed", () => {
-    const a = levelData(3, 71584),
-      b = levelData(3, 71584);
-    expect(b).toEqual(a);
-    expect(levelData(3, 71585).g.edges).not.toEqual(a.g.edges);
-  });
+  it.each([3, 5])(
+    "replays a generated world and power placement on level %i",
+    (level) => {
+      const a = levelData(level, 71584),
+        b = levelData(level, 71584);
+      expect(b).toEqual(a);
+      expect(levelData(level, 71585).g.edges).not.toEqual(a.g.edges);
+    },
+  );
 
   it("preserves the input, permits empty lists and records legal seeded swaps", () => {
     const list = [12, 15, 1, 3, 9];

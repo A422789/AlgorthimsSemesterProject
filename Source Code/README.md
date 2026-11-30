@@ -18,9 +18,17 @@ Open the local address printed by Vite, usually **http://127.0.0.1:5173/**. The 
 
 ## Play
 
-Enter starts a round. Use WASD or arrow keys to queue the next legal turn. P or Escape pauses/resumes, and R opens restart confirmation. Use Next level after clearing the last collectible. Training starts with two pursuing actors. From level two all four targeting roles are active. The maze dimensions progress 21, 23, 25, 27 and 29. Classic has a paired horizontal wrap. Levels three and five generate reproducible connected layouts from a seed.
+Enter starts a round. Use WASD or arrow keys to queue the next legal turn. P or Escape pauses or resumes the round. R opens restart confirmation. Select **Next level** after clearing the last collectible. The arcade uses original mazes and Canvas sprites styled after classic maze-chase cabinets, with blue wall outlines, cream pellets, and an animated directional player.
 
-Start with three lives. Small pellets award 10 and power pellets award 50. During one power interval successive captures award 200, 400, 800 and 1600. Returning actors are harmless. Clear level five to win. Change BFS, Dijkstra or A* in the control rail while playing or paused. Minimax, the Greedy hint, ghost routes and search overlays have independent switches. Select a ghost and **Compare this chase** to inspect a frozen capture. Leaving gameplay suspends the player session.
+Blinky, Pinky, Inky, and Clyde appear in all five levels. They leave the central ghost house through its pink gate at staggered intervals. Eaten ghosts return through the same gate as eyes, regenerate at their own spawn positions, and wait two seconds before leaving. The player stays in the exterior corridors. Pause freezes release, regeneration, and frightened timers.
+
+The square mazes measure 21, 23, 25, 27, and 29 tiles. A continuous corridor runs along the closed outer wall, and each interior wall block and the ghost house have a walkable loop around them. Levels three and five use seeded randomized DFS with backtracking and open extra passages between the resulting walls to keep those loops clear. The educational tunnel demonstration and BM-05 continue to use wraparound.
+
+The Session panel has a **Mute** button for the arcade sound effects. The choice persists across visits. **Restart run** keeps your saved high score and preferences. **Reset saved data** clears them and brings you back to Level 1 with the default seed after confirmation.
+
+The arcade plays short samples when a new run starts, a small pellet is collected (alternating between two clips), a power pellet activates, a frightened ghost is caught, a life is lost, or a level is cleared. The last life uses a distinct game-over cue. Movement through empty corridors is silent. The original PAC-MAN also used a chase siren and intermission music. Maze Circuit uses action-triggered effects from a CC0 8-bit pack. [Official playable PAC-MAN Doodle](https://doodles.google/doodle/30th-anniversary-of-pac-man/) · [Sample credits](public/assets/arcade-audio/CREDITS.txt)
+
+Start with three lives. Small pellets award 10 and power pellets award 50. During one power interval successive captures award 200, 400, 800 and 1600. Ghosts turn blue when frightened and flash just before the interval expires. A ghost eaten during that interval remains immune to it after respawn. Clear level five to win. Change BFS, Dijkstra or A* in the control rail while playing or paused. Turn on **Ghost target lines** above the board to draw a straight, color-coded line from each moving ghost to its current goal. Minimax, the Greedy hint, and search history have independent switches. Select a ghost and **Compare this chase** to compare routes on the graph allowed for its current state. Leaving gameplay suspends the player session. All ten educational algorithms remain accessible from the algorithm library.
 
 ## Screens
 
@@ -85,10 +93,12 @@ Run from this directory. On a new workstation install browser binaries once with
 | npm run preview | Serve the production build locally |
 | npm run test:e2e | Playwright runs against the built site in Chromium and Firefox. Build first. |
 | npm run verify | Typecheck, lint, both Vitest suites, build, then both browser projects |
-| node scripts/playthrough.mjs | Replay a recorded five-level victory on the production simulation and check its final fingerprint |
+| node scripts/playthrough.mjs | Replay the historical five-level recording with its original arcade source revision |
 | npm run benchmark | Run BM-01–06 on the built site, export raw CSV/JSON, then capture browser frame timing |
 
-The E2E suite starts its own preview on port 4184. Set MAZE_TEST_PORT to another unused port if needed. Experiment evidence is written to a new timestamped directory per run. Ordinary gameplay does not create files.
+The E2E suite starts its own preview on port 4184. Set MAZE_TEST_PORT to another unused port if needed. To preserve the checked-in browser report, run `npm run test:e2e -- --reporter=list`. Screenshots from the suite go to Playwright’s test output directory. Experiment evidence is written to a new timestamped directory per run. Ordinary gameplay does not create files.
+
+The recording at `evidence/campaign.json` documents a victory on the previous arcade layout and simulation. The redesigned campaign has different routes, ghost timing, and simulation fingerprints. Current unit tests verify deterministic replay across independently scripted runs.
 
 ## Static deployment and limits
 

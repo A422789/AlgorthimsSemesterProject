@@ -38,7 +38,7 @@ describe("fixed-tick lifecycle, legal input and pickup rules", () => {
       minimax: false,
       greedy: false,
     });
-    expect(game.ghosts).toHaveLength(2);
+    expect(game.ghosts).toHaveLength(4);
     expect(game.world.g.edges[game.player.at].length).toBeGreaterThan(0);
     game.step();
     expect(game.tick).toBe(0);
@@ -64,16 +64,17 @@ describe("fixed-tick lifecycle, legal input and pickup rules", () => {
     expect([game.player.dx, game.player.dy]).toEqual([0, 1]);
   });
 
-  it("traverses the paired wrap only on the configured level", () => {
+  it("rejects horizontal wraparound even on Classic", () => {
     const game = new Game(15, levelData);
     game.phase = "level complete";
     game.advance();
     expect(game.world.g.size).toBe(23);
     expect(game.ghosts).toHaveLength(4);
-    const west = 23 * 11,
-      east = west + 22;
-    expect(game.direction(west, -1, 0)).toBe(east);
-    expect(game.direction(east, 1, 0)).toBe(west);
+    const west = 23 * 11 + 1,
+      east = 23 * 11 + 21;
+    expect(game.direction(west, -1, 0)).toBe(west);
+    expect(game.direction(east, 1, 0)).toBe(east);
+    expect(game.world.g.tunnel).toBe(false);
   });
 
   it("collects a regular pellet once while preserving score on subsequent ticks", () => {
@@ -150,13 +151,13 @@ describe("ghost modes, contact precedence and progression", () => {
     expect(game).toMatchObject({ score: 100, combo: 0, fright: 480 });
   });
 
-  it("returns harmlessly to the pen, holds a one-second respawn and recovers the scheduled mode", () => {
+  it("holds a two-second respawn and recovers the scheduled mode", () => {
     const game = session([10]);
     game.play();
     game.ghosts[0].mode = "returning";
     game.step();
     expect(game.ghosts[0].mode).toBe("respawn");
-    ticks(game, 59);
+    ticks(game, 119);
     expect(game.ghosts[0].mode).toBe("respawn");
     game.step();
     expect(game.ghosts[0].mode).toBe("scatter");
@@ -315,4 +316,100 @@ describe("targeting, runtime toggles and canonical replay", () => {
     game.score = 17;
     expect(game.fingerprint()).not.toBe(canonical);
   });
+});
+
+describe("arcade ghost house", () => {
+  it("staggers departures and freezes the release countdown during pause", () => {
+    const game = new Game(17, levelData);
+    expect(game.ghosts.map((ghost) => ghost.mode)).toEqual(
+      Array(4).fill("waiting"),
+    );
+    game.play();
+    game.step();
+    expect(game.ghosts.map((ghost) => ghost.mode)).toEqual([
+      "leaving",
+      "waiting",
+      "waiting",
+      "waiting",
+    ]);
+    game.pause();
+    const paused = game.fingerprint();
+    ticks(game, 200);
+    expect(game.fingerprint()).toBe(paused);
+    game.play();
+    ticks(game, 54);
+    expect(game.ghosts[1].mode).toBe("waiting");
+    game.step();
+    expect(game.ghosts[1].mode).toBe("leaving");
+    ticks(game, 220);
+    expect(game.ghosts.every((ghost) => ghost.mode === "scatter")).toBe(true);
+  });
+
+  it.each(["bfs", "dijkstra", "astar"] as const)(
+    "returns four captured ghosts through the gate with %s, then releases them independently",
+    (planner) => {
+      const game = new Game(17, levelData);
+      const { pen, g, starts } = game.world;
+      const { gate, exit } = pen!;
+      const capture = g.edges[exit][0];
+      expect(game.direction(exit, 0, 1)).toBe(exit);
+      game.setPlanner(planner);
+      game.play();
+      Object.assign(game.player, { at: capture, to: capture });
+      game.world.power.add(capture);
+      for (const ghost of game.ghosts)
+        Object.assign(ghost, { at: capture, to: capture, mode: "chase" });
+      game.step();
+      const score = game.score;
+      expect(score).toBeGreaterThanOrEqual(3050);
+      expect(game.ghosts.every((ghost) => ghost.mode === "returning")).toBe(
+        true,
+      );
+      Object.assign(game.player, {
+        at: game.world.spawn,
+        to: game.world.spawn,
+      });
+      const inward = new Set();
+      const outward = new Set();
+      let pausedInside = false;
+      for (let tick = 0; tick < 320; tick++) {
+        const before = game.ghosts.map((ghost) => ghost.at);
+        game.step();
+        for (const ghost of game.ghosts) {
+          const last = before[ghost.id];
+          if (last !== ghost.at)
+            expect(pen!.terrain.edges[last]).toContain(ghost.at);
+          if (last === exit && ghost.at === gate) inward.add(ghost.id);
+          if (last === gate && ghost.at === exit) outward.add(ghost.id);
+          if (ghost.mode === "respawn") expect(ghost.at).toBe(starts[ghost.id]);
+        }
+        if (
+          !pausedInside &&
+          game.ghosts.every((ghost) => ghost.mode === "respawn")
+        ) {
+          pausedInside = true;
+          const snapshot = game.fingerprint();
+          game.pause();
+          ticks(game, 140);
+          game.play();
+          expect(game.fingerprint()).toBe(snapshot);
+        }
+        if (outward.size === 4) break;
+      }
+      expect(pausedInside).toBe(true);
+      expect(inward.size).toBe(4);
+      expect(outward.size).toBe(4);
+      expect(game.score).toBe(score);
+      expect(game.lives).toBe(3);
+      expect(game.fright).toBeGreaterThan(0);
+      expect(game.ghosts.every((ghost) => ghost.mode === "scatter")).toBe(true);
+      for (const ghost of game.ghosts)
+        expect(game.navigation(ghost).edges[exit]).not.toContain(gate);
+      game.world.power.add(game.player.at);
+      game.step();
+      expect(game.ghosts.every((ghost) => ghost.mode === "frightened")).toBe(
+        true,
+      );
+    },
+  );
 });

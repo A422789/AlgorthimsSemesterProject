@@ -9,6 +9,20 @@ import { useDispatch, useSelector } from "react-redux";
 import { Game } from "../domain/game";
 import { levelData } from "../config/levels";
 import type { Planner } from "../domain/graph";
+const defaultSeed = 71584;
+const settingsKey = "maze.settings.v1";
+const bestKey = "pacman.highscore.v1";
+const defaultSettings = {
+  paths: false,
+  visited: false,
+  reduced: false,
+  mute: false,
+};
+const savedRunCleared = createAction<{
+  hud: ReturnType<typeof hudOf>;
+  persistent: boolean;
+}>("game/savedRunCleared");
+
 function read(key: string) {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null");
@@ -16,14 +30,14 @@ function read(key: string) {
     return null;
   }
 }
-const raw = read("maze.settings.v1") ?? {};
+const raw = read(settingsKey) ?? {};
 const settings = createSlice({
   name: "settings",
   initialState: {
     paths: raw.paths === true,
     visited: raw.visited === true,
     reduced: raw.reduced === true,
-    mute: raw.mute !== false,
+    mute: raw.mute === true,
   },
   reducers: {
     setPreference(
@@ -33,9 +47,12 @@ const settings = createSlice({
       s[a.payload.key] = a.payload.value;
     },
   },
+  extraReducers: (builder) => {
+    builder.addCase(savedRunCleared, () => defaultSettings);
+  },
 });
-const savedBest = read("pacman.highscore.v1");
-export let game = new Game(71584, levelData);
+const savedBest = read(bestKey);
+export let game = new Game(defaultSeed, levelData);
 export function restart(seed = game.seed) {
   game = new Game(seed, levelData);
   publish();
@@ -69,6 +86,13 @@ const hud = createSlice({
     storageDenied(s) {
       s.persistent = false;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(savedRunCleared, (_, { payload }) => ({
+      ...payload.hud,
+      best: 0,
+      persistent: payload.persistent,
+    }));
   },
 });
 const lab = createSlice({
@@ -132,7 +156,7 @@ listener.startListening({
   effect: () => {
     try {
       localStorage.setItem(
-        "maze.settings.v1",
+        settingsKey,
         JSON.stringify(store.getState().settings),
       );
     } catch {
@@ -143,6 +167,19 @@ listener.startListening({
 export const useAppSelector =
   useSelector.withTypes<ReturnType<typeof store.getState>>();
 export const useAppDispatch = useDispatch.withTypes<typeof store.dispatch>();
+export function resetSavedRun() {
+  let persistent = true;
+  for (const key of [settingsKey, bestKey]) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      persistent = false;
+    }
+  }
+  game = new Game(defaultSeed, levelData);
+  store.dispatch(savedRunCleared({ hud: hudOf(game), persistent }));
+}
+
 export function publish() {
   const next = hudOf(game),
     last = store.getState().game;
@@ -154,7 +191,7 @@ export function publish() {
     store.dispatch(hud.actions.updated(next));
   if (next.score > last.best) {
     try {
-      localStorage.setItem("pacman.highscore.v1", JSON.stringify(next.score));
+      localStorage.setItem(bestKey, JSON.stringify(next.score));
     } catch {
       store.dispatch(hud.actions.storageDenied());
     }
