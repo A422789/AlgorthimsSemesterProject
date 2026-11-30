@@ -1,5 +1,10 @@
 import { distances, Rng, shuffle, type Graph, type Sink } from "./graph";
-export function carve(size: number, seed: number, trace?: Sink): string[] {
+export function carve(
+  size: number,
+  seed: number,
+  trace?: Sink,
+  reserved?: ReadonlySet<number>,
+): string[] {
   if (size < 5 || size % 2 === 0)
     throw Error("Choose an odd maze dimension of at least five");
   const rng = new Rng(seed),
@@ -17,7 +22,13 @@ export function carve(size: number, seed: number, trace?: Sink): string[] {
       [r, c + 2],
     ].filter(
       ([y, x]) =>
-        y > 0 && x > 0 && y < size - 1 && x < size - 1 && cells[y][x] === "#",
+        y > 0 &&
+        x > 0 &&
+        y < size - 1 &&
+        x < size - 1 &&
+        cells[y][x] === "#" &&
+        !reserved?.has(y * size + x) &&
+        !reserved?.has(((r + y) / 2) * size + (c + x) / 2),
     );
     if (!choices.length) {
       stack.pop();
@@ -47,6 +58,7 @@ export function carve(size: number, seed: number, trace?: Sink): string[] {
       x > 0 &&
       y < size - 1 &&
       x < size - 1 &&
+      !reserved?.has(n) &&
       cells[y][x] === "#" &&
       ((cells[y - 1][x] === "." && cells[y + 1][x] === ".") ||
         (cells[y][x - 1] === "." && cells[y][x + 1] === "."))

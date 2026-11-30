@@ -152,22 +152,6 @@
   display: block;
   margin: 13px 0;
 }
-.game-board {
-  position: relative;
-}
-.game-board canvas {
-  width: min(100%, 65vh);
-  aspect-ratio: 1;
-}
-.board-message {
-  position: absolute;
-  bottom: 6%;
-  border: 1px solid #877646;
-  padding: 8px 15px;
-  background: #15130df0;
-  color: #ffda4b;
-  font: 600 0.8rem var(--font-mono);
-}
 .reduce-motion * {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
@@ -186,9 +170,6 @@
   font-size: 0.85rem;
   color: var(--muted);
   margin-top: 14px;
-}
-.game-board:has(canvas) {
-  background-color: #070910;
 }
 @media (max-width: 900px) {
   .comparison-panels {
@@ -261,36 +242,4 @@
 }
 .plot-controls button {
   white-space: nowrap;
-}
-@media (min-width: 901px) {
-  .page-content:has(.game-board) .page-heading {
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .page-content:has(.game-board) .page-heading .subtitle {
-    display: none;
-  }
-  .page-content:has(.game-board) .page-heading h1 {
-    font-size: 1.6rem;
-  }
-  .workspace:has(.game-board) {
-    height: clamp(500px, calc(100dvh - 155px), 820px);
-  }
-  .workspace:has(.game-board) .control-rail {
-    overflow-y: auto;
-  }
-  .game-board {
-    flex: 1;
-    min-height: 0;
-    padding: 8px;
-  }
-  .game-board canvas {
-    width: min(100%, calc(100dvh - 278px), 690px);
-  }
-}
-.stage:has(.game-board) .game-hud {
-  order: 1;
-}
-.stage:has(.game-board) .game-board {
-  order: 2;
 }

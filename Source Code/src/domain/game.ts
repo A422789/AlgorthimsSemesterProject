@@ -9,7 +9,18 @@ export type Phase =
   | "level complete"
   | "game over"
   | "won";
-type Mode = "chase" | "scatter" | "frightened" | "returning" | "respawn";
+type Mode =
+  | "chase"
+  | "scatter"
+  | "frightened"
+  | "waiting"
+  | "leaving"
+  | "returning"
+  | "respawn";
+const releaseSpacing = [55, 50, 45, 40, 35];
+const respawnTicks = 120;
+const active = (mode: Mode) =>
+  mode === "chase" || mode === "scatter" || mode === "frightened";
 export type Actor = {
   at: number;
   to: number;
@@ -22,6 +33,7 @@ type Ghost = Actor & {
   id: number;
   mode: Mode;
   wake: number;
+  capturedWave: number;
   route: number[];
   target: number;
 };
@@ -29,6 +41,14 @@ export type LevelData = {
   g: Graph;
   spawn: number;
   house: number;
+  pen?: {
+    gate: number;
+    exit: number;
+    terrain: Graph;
+    returning: Graph;
+    leaving: Graph;
+    stationary: Graph;
+  };
   starts: number[];
   power: Set<number>;
   pellets: Set<number>;
@@ -49,6 +69,7 @@ export class Game {
   tick = 0;
   roundTime = 0;
   fright = 0;
+  powerWave = 0;
   combo = 0;
   wait = 0;
   planner: Planner = "bfs";
@@ -76,15 +97,18 @@ export class Game {
     this.ghosts = this.world.starts.map((at, id) => ({
       ...actor(at),
       id,
-      mode: "scatter",
-      wake: 0,
+      mode: this.world.pen ? "waiting" : "scatter",
+      wake: this.tick + 1 + id * releaseSpacing[this.level - 1],
+      capturedWave: -1,
       route: [],
       target: at,
     }));
     this.input = [0, 0];
     this.fright = 0;
+    this.powerWave = 0;
     this.combo = 0;
     this.roundTime = 0;
+    this.visited = [];
     this.refreshHint();
   }
   refreshHint() {
@@ -141,12 +165,24 @@ export class Game {
     }
     return false;
   }
+  navigation(ghost: Ghost) {
+    const { g, pen } = this.world;
+    if (!pen) return g;
+    if (ghost.mode === "returning") return pen.returning;
+    if (ghost.mode === "leaving") return pen.leaving;
+    if (ghost.mode === "waiting" || ghost.mode === "respawn")
+      return pen.stationary;
+    return g;
+  }
   target(ghost: Ghost) {
-    const { g, house } = this.world,
-      n = this.player.at,
+    const { house, pen, starts, g } = this.world;
+    if (ghost.mode === "returning") return pen ? starts[ghost.id] : house;
+    if (ghost.mode === "leaving" && pen) return pen.exit;
+    if (ghost.mode === "waiting" || ghost.mode === "respawn") return ghost.at;
+    if (ghost.mode === "frightened") return ghost.to;
+    const n = this.player.at,
       s = g.size,
       dist = distances(g, ghost.at);
-    if (ghost.mode === "returning") return house;
     let x = n % s,
       y = Math.floor(n / s);
     if (ghost.mode === "scatter" || (ghost.id === 3 && dist[n] <= 8)) {
@@ -173,8 +209,8 @@ export class Game {
     return best;
   }
   choose(ghost: Ghost) {
-    const { g } = this.world;
-    if (ghost.mode === "respawn") return ghost.at;
+    const g = this.navigation(ghost);
+    if (ghost.mode === "respawn" || ghost.mode === "waiting") return ghost.at;
     if (ghost.mode === "frightened")
       return frightened(g, ghost.at, ghost.prev, this.rng);
     const goal = this.target(ghost);
@@ -210,6 +246,18 @@ export class Game {
     }
     return base;
   }
+  private setMode(ghost: Ghost, mode: Mode) {
+    if (mode === ghost.mode) return;
+    ghost.mode = mode;
+    ghost.route = [];
+    ghost.target = ghost.at;
+    if (ghost.id === 0) this.visited = [];
+  }
+  private scheduledMode(ghost: Ghost): Mode {
+    if (this.fright && ghost.capturedWave !== this.powerWave)
+      return "frightened";
+    return this.roundTime % (27 * 60) < 7 * 60 ? "scatter" : "chase";
+  }
   step() {
     if (this.phase === "life reset") {
       if (--this.wait <= 0) {
@@ -236,31 +284,26 @@ export class Game {
     if (this.world.power.delete(p.at)) {
       this.score += 50;
       this.fright = (9 - this.level) * 60;
+      this.powerWave++;
       this.combo = 0;
     }
     if (moved) this.refreshHint();
     let damage = false;
     for (const ghost of this.ghosts) {
-      if (ghost.mode === "returning" && ghost.at === this.world.house) {
-        ghost.mode = "respawn";
-        ghost.wake = this.tick + 60;
-      }
-      if (ghost.mode === "respawn" && ghost.wake <= this.tick)
-        ghost.mode = "chase";
-      if (ghost.mode !== "returning" && ghost.mode !== "respawn") {
-        const mode = this.fright
-          ? "frightened"
-          : this.roundTime % (27 * 60) < 7 * 60
-            ? "scatter"
-            : "chase";
-        if (mode !== ghost.mode) ghost.route = [];
-        ghost.mode = mode;
-      }
+      if (active(ghost.mode)) this.setMode(ghost, this.scheduledMode(ghost));
+      if (
+        (ghost.mode === "waiting" || ghost.mode === "respawn") &&
+        ghost.wake <= this.tick
+      )
+        this.setMode(
+          ghost,
+          this.world.pen ? "leaving" : this.scheduledMode(ghost),
+        );
       const before = ghost.at;
       this.move(
         ghost,
         ghost.mode === "returning"
-          ? 6
+          ? 9
           : ghost.mode === "frightened"
             ? 2.3
             : [3.3, 3.6, 3.8, 4, 4.2][this.level - 1],
@@ -272,15 +315,27 @@ export class Game {
         ghost.to === p.at &&
         p.progress + ghost.progress >= 6000;
       if (
-        (crossing || contact(old, p.at, before, ghost.at)) &&
-        ghost.mode !== "returning" &&
-        ghost.mode !== "respawn"
+        active(ghost.mode) &&
+        (crossing || contact(old, p.at, before, ghost.at))
       ) {
         if (ghost.mode === "frightened") {
           this.score += 200 * 2 ** Math.min(3, this.combo++);
-          ghost.mode = "returning";
-          ghost.route = [];
+          ghost.capturedWave = this.powerWave;
+          this.setMode(ghost, "returning");
         } else damage = true;
+      }
+      if (
+        ghost.mode === "returning" &&
+        ghost.at === ghost.to &&
+        ghost.at === this.target(ghost)
+      ) {
+        this.setMode(ghost, "respawn");
+        ghost.wake = this.tick + respawnTicks;
+      } else if (
+        ghost.mode === "leaving" &&
+        ghost.at === this.world.pen?.exit
+      ) {
+        this.setMode(ghost, this.scheduledMode(ghost));
       }
     }
     if (damage) {
@@ -293,7 +348,7 @@ export class Game {
   }
   fingerprint() {
     return hash({
-      version: 1,
+      version: 2,
       seed: this.seed,
       tick: this.tick,
       phase: this.phase,
@@ -304,10 +359,12 @@ export class Game {
       score: this.score,
       lives: this.lives,
       graph: this.world.g,
+      pen: this.world.pen?.terrain,
       player: this.player,
       input: this.input,
       ghosts: [...this.ghosts].sort((a, b) => a.id - b.id),
       fright: this.fright,
+      powerWave: this.powerWave,
       rng: this.rng.state,
       pellets: [...this.world.pellets].sort((a, b) => a - b),
       power: [...this.world.power].sort((a, b) => a - b),

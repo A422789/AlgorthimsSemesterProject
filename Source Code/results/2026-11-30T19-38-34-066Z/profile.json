@@ -1,0 +1,44 @@
+{
+  "method": "2.5-second requestAnimationFrame windows on the visible gameplay page. Headless browser frame cadence includes browser scheduling. Keydown to next frame callback is an input responsiveness proxy, not a physical display latency measurement.",
+  "workload": "The stress window repeats the genuine BM-06 configuration on the same production benchmark worker bundle.",
+  "baseline": {
+    "durationMs": 2509.100000023842,
+    "framesSampled": 150,
+    "medianFrameMs": 16.699999999999818,
+    "p95FrameMs": 16.700000000000273,
+    "medianFps": 59.88023952095874,
+    "keydownToNextFrameCallbackMs": [
+      16.600000023841858,
+      8.5,
+      5.299999952316284
+    ],
+    "completedConcurrentWorkerJobs": 0,
+    "workerError": null,
+    "visibility": "visible",
+    "viewport": {
+      "width": 1512,
+      "height": 715,
+      "devicePixelRatio": 1
+    }
+  },
+  "stress": {
+    "durationMs": 2517.600000023842,
+    "framesSampled": 151,
+    "medianFrameMs": 16.699999999999818,
+    "p95FrameMs": 16.800000000000182,
+    "medianFps": 59.88023952095874,
+    "keydownToNextFrameCallbackMs": [
+      6.600000023841858,
+      14.900000095367432,
+      6.700000047683716
+    ],
+    "completedConcurrentWorkerJobs": 46,
+    "workerError": null,
+    "visibility": "visible",
+    "viewport": {
+      "width": 1512,
+      "height": 715,
+      "devicePixelRatio": 1
+    }
+  }
+}

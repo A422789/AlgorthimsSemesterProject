@@ -1,0 +1,196 @@
+.arcade {
+  --arcade-gold: #ffde5a;
+  --arcade-panel: #0f1322;
+  --arcade-line: #282f47;
+  --arcade-muted: #a6b1c9;
+  --arcade-board-size: clamp(295px, calc(100dvh - 270px), 675px);
+}
+
+.arcade .arcade-heading {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.arcade-heading h1 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.arcade-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  border: 1px solid var(--arcade-line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: var(--arcade-panel);
+  font-size: 0.86rem;
+}
+
+.arcade-level span {
+  color: var(--arcade-gold);
+  font: 600 0.73rem var(--font-mono);
+  text-transform: uppercase;
+}
+
+.arcade-layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, var(--controls-width));
+  gap: clamp(12px, 1.55vw, 24px);
+}
+
+.arcade-console {
+  border: 1px solid var(--arcade-line);
+  border-radius: 13px;
+  background: var(--arcade-panel);
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 16px 50px #03040b80;
+}
+
+.arcade-console .game-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 0;
+  border-bottom: 1px solid var(--arcade-line);
+  border-radius: 0;
+  background: var(--arcade-line);
+}
+
+.arcade-console .hud-stat {
+  min-width: 0;
+  padding: 10px clamp(7px, 1.35vw, 17px);
+  background: #111626;
+}
+
+.arcade-console .hud-stat small {
+  color: var(--arcade-muted);
+}
+
+.arcade-console .hud-stat strong {
+  color: #edf1ff;
+  font-size: clamp(1.02rem, 1.65vw, 1.48rem);
+  overflow-wrap: anywhere;
+}
+
+.arcade-console .hud-stat:first-child strong {
+  color: var(--arcade-gold);
+}
+
+.game-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(6px, 1.1vw, 16px);
+  background: radial-gradient(ellipse at 50% 0, #182241, #080a14 70%);
+}
+
+.game-board canvas {
+  display: block;
+  width: min(100%, var(--arcade-board-size));
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px #272f4a,
+    0 14px 35px #000a;
+}
+
+.board-message {
+  position: absolute;
+  bottom: 9%;
+  max-width: calc(100% - 30px);
+  border: 1px solid #655330;
+  border-radius: 8px;
+  padding: 8px 13px;
+  color: var(--arcade-gold);
+  background: #15141af5;
+  box-shadow: 0 4px 16px #000b;
+  text-align: center;
+  font: 600 0.78rem/1.35 var(--font-mono);
+  pointer-events: none;
+}
+
+.arcade-console-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  border-bottom: 1px solid var(--arcade-line);
+  padding: 9px clamp(10px, 1.4vw, 18px);
+}
+
+.arcade-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--arcade-gold);
+  font: 600 0.72rem var(--font-mono);
+}
+
+.arcade-status::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.arcade-status[data-phase="playing"] {
+  color: #85e5c1;
+}
+
+.arcade-target-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e1e8f7;
+  cursor: pointer;
+  font-size: 0.86rem;
+}
+
+.arcade-target-toggle input {
+  accent-color: var(--arcade-gold);
+}
+
+.arcade-controls {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.arcade-controls .panel {
+  display: grid;
+  gap: 8px;
+  padding: 11px;
+}
+
+.arcade-session-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 7px;
+}
+
+.arcade-session-tools button {
+  padding-inline: 6px;
+}
+
+@media (max-width: 780px) {
+  .arcade {
+    --arcade-board-size: 580px;
+  }
+
+  .arcade-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 410px) {
+  .arcade-level {
+    padding: 6px 8px;
+  }
+}

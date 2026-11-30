@@ -1,0 +1,17 @@
+Source
+512 Sound Effects (8-bit style) by Juhani Junkala (SubspaceAudio)
+https://opengameart.org/content/512-sound-effects-8-bit-style
+
+License
+Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The original sample names in the source pack
+start.wav      sfx_sounds_fanfare3.wav
+pellet-a.wav   sfx_sounds_Blip9.wav
+pellet-b.wav   sfx_sounds_Blip8.wav
+power.wav      sfx_sounds_powerup6.wav
+capture.wav    sfx_coin_double1.wav
+hit.wav        sfx_sounds_negative2.wav
+game-over.wav  sfx_sounds_negative1.wav
+clear.wav      sfx_sounds_fanfare1.wav

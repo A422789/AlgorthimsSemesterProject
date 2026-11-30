@@ -583,8 +583,7 @@ button.nav-link:hover:enabled {
   min-width: 0;
   min-height: clamp(350px, 53vh, 650px);
 }
-.graph-grid,
-.game-board {
+.graph-grid {
   background-color: var(--plot-base);
   background-image:
     linear-gradient(90deg, #9480ae0a 1px, transparent 1px),
@@ -757,20 +756,6 @@ button.nav-link:hover:enabled {
   padding: 28px 14px;
   text-align: center;
   line-height: 1.6;
-}
-.game-board {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  padding: clamp(10px, 2vw, 25px);
-  overflow: hidden;
-}
-.game-board canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 73vh;
-  object-fit: contain;
 }
 .sr-only {
   position: absolute;

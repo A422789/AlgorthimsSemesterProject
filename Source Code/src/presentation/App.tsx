@@ -164,10 +164,10 @@ function Settings() {
         <h2>Local preferences</h2>
         {(
           [
-            ["paths", "Show ghost routes"],
+            ["paths", "Show ghost target lines"],
             ["visited", "Show ghost search history"],
             ["reduced", "Reduce interface motion"],
-            ["mute", "Mute pickup sounds"],
+            ["mute", "Mute game sounds"],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>

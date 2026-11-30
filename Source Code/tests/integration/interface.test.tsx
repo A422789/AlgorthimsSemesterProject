@@ -17,6 +17,7 @@ import {
   store,
   game,
   requestPlanner,
+  resetSavedRun,
   act,
   restart,
   publish,
@@ -124,6 +125,42 @@ describe("application integration", () => {
     expect(JSON.parse(localStorage.getItem("pacman.highscore.v1")!)).toBe(
       record,
     );
+  });
+
+  it("clears saved arcade data and resets a later level without deleting unrelated storage", () => {
+    localStorage.setItem("unrelated-test-key", "keep");
+    try {
+      restart(17);
+      game.phase = "level complete";
+      game.advance();
+      game.score = store.getState().game.best + 100;
+      publish();
+      store.dispatch(act.setPreference({ key: "mute", value: true }));
+      store.dispatch(act.setPreference({ key: "paths", value: true }));
+      expect(store.getState().game.level).toBe(2);
+      expect(localStorage.getItem("pacman.highscore.v1")).not.toBeNull();
+      expect(localStorage.getItem("maze.settings.v1")).not.toBeNull();
+
+      resetSavedRun();
+      publish();
+      expect(store.getState().game).toMatchObject({
+        level: 1,
+        phase: "ready",
+        score: 0,
+        best: 0,
+        lives: 3,
+      });
+      expect(game).toMatchObject({ level: 1, seed: 71584 });
+      expect(store.getState().settings).toMatchObject({
+        mute: false,
+        paths: false,
+      });
+      expect(localStorage.getItem("pacman.highscore.v1")).toBeNull();
+      expect(localStorage.getItem("maze.settings.v1")).toBeNull();
+      expect(localStorage.getItem("unrelated-test-key")).toBe("keep");
+    } finally {
+      localStorage.removeItem("unrelated-test-key");
+    }
   });
   it("stores only validated preferences and degrades on denied writes", () => {
     store.dispatch(act.setPreference({ key: "mute", value: false }));
